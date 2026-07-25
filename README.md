@@ -40,7 +40,7 @@ lib/
 │   └── utils/            # AppToast Notification Class
 ├── models/               # Data Models (UserModel, etc.)
 ├── routes/               # AppRouter & Route Names
-├── views/                # Screens / Pages
+├── screens/                # Screens / Pages
 │   ├── dashboard_screen.dart
 │   ├── sub_admin_screen.dart
 │   └── add_sub_admin_screen.dart
