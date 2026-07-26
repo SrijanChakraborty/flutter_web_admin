@@ -4,7 +4,6 @@ import '../../controller/sub_admin_controller/sub_admin_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/responsive/AppResponsive.dart';
 import '../../core/routes/app_routes.dart';
-import '../../utils/app_toast.dart';
 import '../../widget/admin_shell.dart';
 
 class SubAdminScreen extends StatelessWidget {
@@ -199,7 +198,7 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                   ),
                 ),
 
-                // 🔹 TABLE SECTION — এখানেই আসল ফিক্স
+                // Table Section
                 Obx(() {
                   final paginatedList = controller.paginatedList;
                   final bool isAllSelected = controller.rowsPerPage.value == -1;
@@ -216,7 +215,7 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                       label.toUpperCase(),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: isSelected ? const Color(0xFF2563EB) : const Color(0xFF475569),
+                        color: isSelected ?  AppColors.white : AppColors.white,
                         fontSize: 12,
                         letterSpacing: 0.5,
                       ),
@@ -247,14 +246,13 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                     );
                   }
 
-                  // 🔹 কলাম লিস্ট — সবসময় দরকার, data থাকুক বা না থাকুক
                   final columns = [
                     const DataColumn(
                       label: Text(
                         "#",
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF475569),
+                          color: AppColors.white,
                           fontSize: 12,
                           letterSpacing: 0.5,
                         ),
@@ -268,33 +266,28 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                       label: buildSortableHeader(label: "Email", columnIndex: 2),
                       onSort: (index, asc) => controller.sortData(index, asc),
                     ),
-                    DataColumn(
-                      label: buildSortableHeader(label: "Role", columnIndex: 3),
-                      onSort: (index, asc) => controller.sortData(index, asc),
-                    ),
                     const DataColumn(
                       label: Text(
                         "ADMIN TYPE",
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF475569),
+                          color: AppColors.white,
                           fontSize: 12,
                           letterSpacing: 0.5,
                         ),
                       ),
                     ),
                     const DataColumn(
-                      label: Text("STATUS", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                      label: Text("STATUS", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.white,)),
                     ),
                     const DataColumn(
-                      label: Text("AVATAR", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                      label: Text("AVATAR", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.white,)),
                     ),
                     const DataColumn(
-                      label: Text("ACTIONS", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                      label: Text("ACTIONS", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.white,)),
                     ),
                   ];
 
-                  // 🔹 rows — data থাকলে map হবে, না থাকলে খালি লিস্ট
                   final rows = paginatedList.isEmpty
                       ? <DataRow>[]
                       : List.generate(paginatedList.length, (index) {
@@ -304,7 +297,6 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                         DataCell(Text("${startIndex + index + 1}")),
                         DataCell(Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
                         DataCell(Text(item.email)),
-                        DataCell(Text(item.role)),
                         DataCell(
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -343,16 +335,19 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                             child: const Icon(Icons.person_rounded, color: Color(0xFF0284C7), size: 20),
                           ),
                         ),
+
+                        // 🔹 Lock / Unlock, Edit & Details Actions
                         DataCell(
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              // 🔐 Lock/Unlock Action Button
                               buildActionButton(
-                                icon: Icons.lock_open_rounded,
-                                color: const Color(0xFF0D9488),
-                                bgColor: const Color(0xFFCCFBF1),
-                                tooltip: "Unlock",
-                                onTap: () {},
+                                icon: item.isActive ? Icons.lock_open_rounded : Icons.lock_rounded,
+                                color: item.isActive ? const Color(0xFF0D9488) : const Color(0xFFEF4444),
+                                bgColor: item.isActive ? const Color(0xFFCCFBF1) : const Color(0xFFFFEAEA),
+                                tooltip: item.isActive ? "Lock Sub Admin" : "Unlock Sub Admin",
+                                onTap: () => controller.toggleSubAdminLock(item),
                               ),
                               const SizedBox(width: 6),
                               buildActionButton(
@@ -390,7 +385,6 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            // 🔹 এখন Column-এর ভেতরে: উপরে হেডারসহ টেবিল, নিচে (data না থাকলে) empty state
                             child: Column(
                               children: [
                                 SingleChildScrollView(
@@ -399,22 +393,26 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
                                     constraints: BoxConstraints(
                                       minWidth: isMobile ? 750 : cardConstraints.maxWidth,
                                     ),
+                                    child: Theme(
+                                      data: Theme.of(context).copyWith(
+                                        iconTheme: const IconThemeData(color: AppColors.white),
+                                      ),
                                     child: DataTable(
                                       headingRowHeight: 48,
                                       dataRowMaxHeight: 64,
                                       dataRowMinHeight: 56,
                                       horizontalMargin: 20,
                                       columnSpacing: 24,
-                                      headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                                      headingRowColor: WidgetStateProperty.all(AppColors.blue600),
                                       sortColumnIndex: controller.sortColumnIndex.value,
                                       sortAscending: controller.isAscending.value,
                                       columns: columns,
-                                      rows: rows, // 🔹 খালি হলে শুধু header দেখাবে, কোনো data row থাকবে না
+                                      rows: rows,
                                     ),
                                   ),
                                 ),
+                                ),
 
-                                // 🔹 data না থাকলে হেডারের ঠিক নিচে এই empty state দেখাবে
                                 if (paginatedList.isEmpty)
                                   Container(
                                     width: double.infinity,
@@ -549,109 +547,4 @@ class _SubAdminBodyState extends State<_SubAdminBody> {
       ),
     );
   }
-}
-
-// 🔹 Custom Text Input Field with Validation Red Border
-Widget _buildValidatedInputField({
-  required TextEditingController controller,
-  required String label,
-  required String hint,
-  required IconData icon,
-  required String? Function(String?) validator,
-  bool isPassword = false,
-  TextInputType keyboardType = TextInputType.text,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.slate800),
-      ),
-      const SizedBox(height: 6),
-      TextFormField(
-        controller: controller,
-        obscureText: isPassword,
-        keyboardType: keyboardType,
-        style: const TextStyle(fontSize: 13, color: AppColors.slate900),
-        validator: validator,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(color: AppColors.slate400, fontSize: 13),
-          prefixIcon: Icon(icon, size: 18, color: AppColors.slate400),
-          contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-          filled: true,
-          fillColor: Colors.white,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.slate300),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.blue600, width: 1.5),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.redAccent, width: 1.2),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.red, width: 1.5),
-          ),
-          errorStyle: const TextStyle(color: Colors.redAccent, fontSize: 11, height: 1.2),
-        ),
-      ),
-    ],
-  );
-}
-
-// 🔹 Custom Role Dropdown Field
-Widget _buildRoleDropdownField({
-  required String? selectedRole,
-  required Function(String?) onChanged,
-  required String? Function(String?) validator,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text("Role", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.slate800)),
-      const SizedBox(height: 6),
-      DropdownButtonFormField<String>(
-        value: selectedRole,
-        validator: validator,
-        onChanged: onChanged,
-        style: const TextStyle(fontSize: 13, color: AppColors.slate900),
-        decoration: InputDecoration(
-          hintText: "Select Role",
-          hintStyle: const TextStyle(color: AppColors.slate400, fontSize: 13),
-          prefixIcon: const Icon(Icons.admin_panel_settings_outlined, size: 18, color: AppColors.slate400),
-          contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-          filled: true,
-          fillColor: Colors.white,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.slate300),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.blue600, width: 1.5),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.redAccent, width: 1.2),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Colors.red, width: 1.5),
-          ),
-          errorStyle: const TextStyle(color: Colors.redAccent, fontSize: 11, height: 1.2),
-        ),
-        items: const [
-          DropdownMenuItem(value: "SUB_ADMIN", child: Text("Sub Admin")),
-          DropdownMenuItem(value: "MANAGER", child: Text("Manager")),
-          DropdownMenuItem(value: "EDITOR", child: Text("Editor")),
-        ],
-      ),
-    ],
-  );
 }

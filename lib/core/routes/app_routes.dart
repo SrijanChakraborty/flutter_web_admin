@@ -5,4 +5,6 @@ class RouteNames {
   static const String users = '/users';
   static const String subAdmin = '/sub-admin';
   static const String addSubAdmin = '/add-sub-admin';
+  static const String products = '/products';
+  static const String category = '/category';
 }

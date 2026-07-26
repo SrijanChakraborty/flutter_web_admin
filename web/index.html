@@ -1,46 +1,187 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--  &lt;!&ndash;-->
+<!--    If you are serving your web app in a path other than the root, change the-->
+<!--    href value below to reflect the base path you are serving from.-->
+
+<!--    The path provided below has to start and end with a slash "/" in order for-->
+<!--    it to work correctly.-->
+
+<!--    For more details:-->
+<!--    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base-->
+
+<!--    This is a placeholder for base href that will be replaced by the value of-->
+<!--    the `&#45;&#45;base-href` argument provided to `flutter build`.-->
+<!--  &ndash;&gt;-->
+<!--  <base href="$FLUTTER_BASE_HREF">-->
+
+<!--  <meta charset="UTF-8">-->
+<!--  <meta content="IE=Edge" http-equiv="X-UA-Compatible">-->
+<!--  <meta name="description" content="A new Flutter project.">-->
+
+<!--  &lt;!&ndash; iOS meta tags & icons &ndash;&gt;-->
+<!--  <meta name="mobile-web-app-capable" content="yes">-->
+<!--  <meta name="apple-mobile-web-app-status-bar-style" content="black">-->
+<!--  <meta name="apple-mobile-web-app-title" content="web_practice">-->
+<!--  <link rel="apple-touch-icon" href="icons/Icon-192.png">-->
+
+<!--  &lt;!&ndash; Favicon &ndash;&gt;-->
+<!--  <link rel="icon" type="image/png" href="favicon.png"/>-->
+
+<!--  <title>web_practice</title>-->
+<!--  <link rel="manifest" href="manifest.json">-->
+<!--</head>-->
+<!--<body>-->
+<!--  &lt;!&ndash;-->
+<!--    You can customize the "flutter_bootstrap.js" script.-->
+<!--    This is useful to provide a custom configuration to the Flutter loader-->
+<!--    or to give the user feedback during the initialization process.-->
+
+<!--    For more details:-->
+<!--    * https://docs.flutter.dev/platform-integration/web/initialization-->
+<!--  &ndash;&gt;-->
+<!--  <script src="flutter_bootstrap.js" async></script>-->
+<!--</body>-->
+<!--</html>-->
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="web_practice">
+  <!-- 🔹 1. Browser Tab Icon / Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>E-Store Admin</title>
 
-  <title>web_practice</title>
-  <link rel="manifest" href="manifest.json">
+  <!-- 🔹 CSS: Hide Blue Progress Bar, Show Center Spinner with Icon -->
+  <style>
+    /* 1. ফুল স্ক্রিন ব্যাকগ্রাউন্ড কালার */
+    html, body {
+      background-color: #f1f5f9 !important; /* Slate 100 */
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 2. ❌ নীল প্রগ্রেস বার ও ব্রাউজার লোডার সম্পূর্ণ বন্ধ করার জন্য */
+    .flutter-loader,
+    .flutter-embed,
+    flt-glass-pane,
+    flt-scene-host,
+    [class*="flutter"] {
+      background-color: #f1f5f9 !important;
+    }
+
+    /* 3. সেন্টারের লোডার কন্টেইনার */
+    #app-loading-indicator {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999999;
+    }
+
+    /* 4. Spinner & Icon Wrapper Container */
+    .loader-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 80px;
+      height: 80px;
+    }
+
+    /* 🔹 5. Center Icon Style (স্পিনারের মাঝের লোগো/আইকন) */
+    .center-icon {
+      width: 32px;
+      height: 32px;
+      position: absolute;
+      z-index: 2;
+      object-fit: contain;
+    }
+
+    /* 6. iOS Style Cupertino Spinner (আইকনের চারপাশে ঘুরবে) */
+    .spinner {
+      font-size: 64px; /* স্পিনারের সাইজ বড় করা হয়েছে যাতে মাঝে আইকন ফিট হয় */
+      position: absolute;
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+    }
+
+    .spinner div {
+      position: absolute;
+      left: 0.4629em;
+      bottom: 0;
+      width: 0.074em;
+      height: 0.23em;
+      border-radius: 0.0555em;
+      background-color: #2563eb; /* 🔹 আপনার ব্র্যান্ড ব্লু কালার */
+      transform-origin: center -0.27em;
+      animation: spinner-fade 1s infinite linear;
+    }
+
+    .spinner div:nth-child(1)  { transform: rotate(0deg); animation-delay: -0.9167s; }
+    .spinner div:nth-child(2)  { transform: rotate(30deg); animation-delay: -0.8333s; }
+    .spinner div:nth-child(3)  { transform: rotate(60deg); animation-delay: -0.75s; }
+    .spinner div:nth-child(4)  { transform: rotate(90deg); animation-delay: -0.6667s; }
+    .spinner div:nth-child(5)  { transform: rotate(120deg); animation-delay: -0.5833s; }
+    .spinner div:nth-child(6)  { transform: rotate(150deg); animation-delay: -0.5s; }
+    .spinner div:nth-child(7)  { transform: rotate(180deg); animation-delay: -0.4167s; }
+    .spinner div:nth-child(8)  { transform: rotate(210deg); animation-delay: -0.3333s; }
+    .spinner div:nth-child(9)  { transform: rotate(240deg); animation-delay: -0.25s; }
+    .spinner div:nth-child(10) { transform: rotate(270deg); animation-delay: -0.1667s; }
+    .spinner div:nth-child(11) { transform: rotate(300deg); animation-delay: -0.0833s; }
+    .spinner div:nth-child(12) { transform: rotate(330deg); animation-delay: 0s; }
+
+    @keyframes spinner-fade {
+      0% { opacity: 1; }
+      100% { opacity: 0.15; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+<!-- 🔹 লোডার কন্টেইনার (স্পিনার + মাঝের আইকন) -->
+<div id="app-loading-indicator">
+  <div class="loader-wrapper">
+    <!-- 🔹 ১. স্পিনারের ঠিক মাঝখানে আপনার অ্যাপের আইকন/লোগো -->
+    <img src="favicon.png" alt="App Logo" class="center-icon" />
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
+    <!-- 🔹 ২. আইকনের চারপাশে ঘুরতে থাকা স্পিনার -->
+    <div class="spinner">
+      <div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div>
+    </div>
+  </div>
+</div>
+
+<script src="flutter_bootstrap.js" async></script>
+
+<!-- 🔹 Flutter App স্ক্রিনে আসার সাথে সাথে লোডার গায়েব করার নিয়ম -->
+<script>
+  function removeLoader() {
+    const loader = document.getElementById('app-loading-indicator');
+    if (loader) {
+      loader.remove();
+    }
+  }
+
+  // Flutter অ্যাপ স্ক্রিনে রেন্ডার হওয়া মাত্রই লোডার চলে যাবে
+  window.addEventListener('flutter-first-frame', removeLoader);
+</script>
 </body>
 </html>

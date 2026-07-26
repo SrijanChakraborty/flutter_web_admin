@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import '../../pages/dashboard/dashboard_page.dart';
 import '../../pages/login/login_page.dart';
+import '../../pages/product/category_screen.dart';
+import '../../pages/product/product_screen.dart';
 import '../../pages/user_management/add_sub_admin_screen.dart';
 import '../../pages/user_management/add_user_screen.dart';
 import '../../pages/user_management/sub_admin_screen.dart';
@@ -33,6 +35,14 @@ class AppRouter {
     GetPage(
       name: RouteNames.addSubAdmin,
       page: () => const AddSubAdminScreen(),
+    ),
+    GetPage(
+      name: RouteNames.products,
+      page: () => const ProductScreen(),
+    ),
+    GetPage(
+      name: RouteNames.category,
+      page: () => const CategoryScreen(),
     ),
   ];
 }

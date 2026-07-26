@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../model/user_model.dart';
+import '../../utils/app_toast.dart';
 
 class SubAdminController extends GetxController {
   // Master List
@@ -36,6 +37,27 @@ class SubAdminController extends GetxController {
     );
   }
 
+  // 🔹 User / Sub Admin Lock/Unlock Logic Added
+  void toggleSubAdminLock(UserModel item) {
+    final int index = subAdminList.indexWhere((u) => u.id == item.id);
+    if (index != -1) {
+      final bool newStatus = !item.isActive;
+      subAdminList[index] = item.copyWith(isActive: newStatus);
+
+      if (!newStatus) {
+        AppToast.showSuccess(
+          title: "Sub Admin Locked",
+          message: "${item.name} has been locked successfully!",
+        );
+      } else {
+        AppToast.showSuccess(
+          title: "Sub Admin Unlocked",
+          message: "${item.name} has been unlocked successfully!",
+        );
+      }
+    }
+  }
+
   // Get Filtered & Sorted List dynamically
   List<UserModel> get filteredList {
     List<UserModel> list = subAdminList;
@@ -49,23 +71,23 @@ class SubAdminController extends GetxController {
             item.email.toLowerCase().contains(query);
       }).toList();
     } else {
-      list = List.from(list); // Clone list to prevent direct mutation issues
+      list = List.from(list);
     }
 
-    // Apply Sorting logic directly here
+    // Apply Sorting logic
     list.sort((a, b) {
       int comparison = 0;
       switch (sortColumnIndex.value) {
-        case 0: // ID / Index
+        case 0:
           comparison = a.id.compareTo(b.id);
           break;
-        case 1: // Name
+        case 1:
           comparison = a.name.toLowerCase().compareTo(b.name.toLowerCase());
           break;
-        case 2: // Email
+        case 2:
           comparison = a.email.toLowerCase().compareTo(b.email.toLowerCase());
           break;
-        case 3: // Role
+        case 3:
         case 4:
           comparison = a.role.toLowerCase().compareTo(b.role.toLowerCase());
           break;
@@ -108,7 +130,7 @@ class SubAdminController extends GetxController {
 
   void setSearchQuery(String query) {
     searchQuery.value = query;
-    currentPage.value = 1; // Reset to first page on search
+    currentPage.value = 1;
   }
 
   void setRowsPerPage(int value) {
@@ -124,7 +146,6 @@ class SubAdminController extends GetxController {
     if (currentPage.value > 1) currentPage.value--;
   }
 
-  // Visible Page Numbers Range List Generator
   List<int> get visiblePageNumbers {
     int total = totalPages;
     int current = currentPage.value;
@@ -138,7 +159,7 @@ class SubAdminController extends GetxController {
     int end = start + 4;
     if (end > total) {
       end = total;
-      start = end - 4; // Keep always 5 numbers visible
+      start = end - 4;
     }
 
     return List.generate(end - start + 1, (index) => start + index);

@@ -24,7 +24,7 @@ class _AdminShellState extends State<AdminShell> {
   bool _isDrawerOpen = true;
   bool _isFullscreen = false;
   bool _isUserMenuExpanded = false;
-
+  bool _isProductMenuExpanded = false;
   @override
   void initState() {
     super.initState();
@@ -40,6 +40,10 @@ class _AdminShellState extends State<AdminShell> {
     if (Get.currentRoute == RouteNames.users ||
         Get.currentRoute == RouteNames.subAdmin) {
       _isUserMenuExpanded = true;
+    }
+    if (Get.currentRoute == RouteNames.products ||
+        Get.currentRoute == RouteNames.category) {
+      _isProductMenuExpanded = true;
     }
   }
 
@@ -216,15 +220,33 @@ class _AdminShellState extends State<AdminShell> {
   Widget _buildFooter() {
     return Container(
       height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       color: Colors.white,
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text('Copyright © 2026 Admin Portal.',
-              style: TextStyle(color: AppColors.slate500, fontSize: 11)),
-          Text('v3.1.0', style: TextStyle(color: AppColors.slate500, fontSize: 11)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isCompact = constraints.maxWidth < 300;
+
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  'Copyright © 2026 Admin Portal.',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.slate500, fontSize: 11),
+                ),
+              ),
+              if (!isCompact) ...[
+                const SizedBox(width: 8),
+                const Text(
+                  'v3.1.0',
+                  style: TextStyle(color: AppColors.slate500, fontSize: 11),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -306,13 +328,7 @@ class _AdminShellState extends State<AdminShell> {
                   },
                 ),
                 _buildExpandableUserMenu(showText: showText),
-                _buildMenuItem(
-                  icon: Icons.inventory_2_rounded,
-                  title: 'Products',
-                  isSelected: false,
-                  showText: showText,
-                  onTap: () {},
-                ),
+                _buildExpandableProductMenu(showText: showText),
                 _buildMenuItem(
                   icon: Icons.shopping_cart_rounded,
                   title: 'Orders',
@@ -403,6 +419,91 @@ class _AdminShellState extends State<AdminShell> {
               onTap: () {
                 if (Get.currentRoute != RouteNames.users) {
                   Get.toNamed(RouteNames.users);
+                }
+              },
+            ),
+            const SizedBox(height: 6),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExpandableProductMenu({required bool showText}) {
+    final String currentRoute = Get.currentRoute;
+    final bool isProductsSelected = currentRoute == RouteNames.products;
+    final bool isCategorySelected = currentRoute == RouteNames.category; // 🔹 Category Route Check
+
+    // 🔹 Products Management-এর আন্ডারে যেকোনো পেজ সিলেক্ট থাকলে তা ব্যাকগ্রাউন্ড শেড হাইলাইট রাখবে
+    final bool isAnyProductSubSelected = isProductsSelected || isCategorySelected;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: isAnyProductSubSelected ? AppColors.slate800.withOpacity(0.5) : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () => setState(() => _isProductMenuExpanded = !_isProductMenuExpanded),
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+              child: Row(
+                mainAxisAlignment: showText ? MainAxisAlignment.start : MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.inventory_2_rounded, color: Colors.white, size: 20),
+                  if (showText) ...[
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Products Management',
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        softWrap: false,
+                        style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Icon(
+                      _isProductMenuExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.slate300,
+                      size: 20,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (_isProductMenuExpanded && showText) ...[
+            const SizedBox(height: 4),
+
+            // 🔹 Category Sub-Menu
+            _buildSubMenuItem(
+              title: 'Category',
+              isSelected: isCategorySelected, // 👈 Category Active/Select highlight
+              onTap: () {
+                if (Get.currentRoute != RouteNames.category) {
+                  Get.toNamed(RouteNames.category);
+                }
+              },
+            ),
+
+            _buildSubMenuItem(
+              title: 'Product Type',
+              isSelected: false,
+              onTap: () {
+                // Get.toNamed(RouteNames.productType);
+              },
+            ),
+
+            // 🔹 Products Sub-Menu
+            _buildSubMenuItem(
+              title: 'Products',
+              isSelected: isProductsSelected,
+              onTap: () {
+                if (Get.currentRoute != RouteNames.products) {
+                  Get.toNamed(RouteNames.products);
                 }
               },
             ),
